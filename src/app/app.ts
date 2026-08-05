@@ -15,15 +15,40 @@ export class App {
   steamService = inject(SteamService);
   fb = inject(FormBuilder);
 
+  error = signal('');
+
   form!: FormGroup;
   leaderboardIds = computed(() => Object.values(Leaderboard));
 
   player1 = signal({});
   player2 = signal({});
 
-  async updatePlayer(player: WritableSignal<any>, steamId: string) {
-    const entries = await this.steamService.getLeaderboardEntries(steamId, player);
-    player.set(entries);
+  async updatePlayer(player: WritableSignal<any>, str: string) {
+    this.error.set('');
+    if (str === '') return;
+
+    const steamId = await this.steamService.getSteamId(str);
+    if (steamId == null) {
+      this.error.set(`Could not find account with ID '${str}'`);
+      return;
+    }
+
+    player.set({});
+    await this.steamService
+      .getLeaderboardEntries(steamId, player)
+      .then((entries) => {
+        player.set(entries);
+      })
+      .catch((err) => {
+        console.log(err);
+        this.error.set(
+          typeof err == 'object'
+            ? err.status == 0
+              ? 'Rate limited, try again in a minute'
+              : err.message
+            : err,
+        );
+      });
   }
 
   constructor() {

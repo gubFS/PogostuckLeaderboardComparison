@@ -1,4 +1,5 @@
-<p>Enter the SteamID for each player</p>
+<p>Enter the SteamID or URL for each player</p>
+<p [style]="{color: 'red'}">{{ error() }}</p>
 
 <form [formGroup]="form">
   <table [style]="{width: '100%', 'text-align': 'center'}">
@@ -12,10 +13,12 @@
     </tr>
     <tr>
       <td>
-        <input type='text' placeholder="SteamID" formControlName="player1" />
+        <input type='text' placeholder="SteamID or URL" title="e.g. 'https://steamcommunity.com/id/pogostuckplayer1/'"
+          formControlName="player1" />
       </td>
       <td>
-        <input type='text' placeholder="SteamID" formControlName="player2" />
+        <input type='text' placeholder="SteamID or URL" title="e.g. 'https://steamcommunity.com/id/pogostuckplayer2/'"
+          formControlName="player2" />
       </td>
     </tr>
   </table>

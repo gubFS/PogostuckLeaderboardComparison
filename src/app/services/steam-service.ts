@@ -18,6 +18,44 @@ import { Leaderboard, LeaderboardEntry } from '../domain/leaderboards-domain';
 export class SteamService {
   private http = inject(HttpClient);
   LEADERBOARDS_URL = 'https://steamcommunity.com/stats/688130/leaderboards';
+  ID_URL = 'https://steamcommunity.com/id';
+  PROFILE_URL = 'https://steamcommunity.com/profiles';
+
+  parseProfileLink(str: string, something: string): string | null {
+    const re = new RegExp(`steamcommunity\.com\/${something}\/([^\/]*)`);
+    const match = re.exec(str);
+    if (match != null && match.length > 1) return match[1];
+    return null;
+  }
+
+  async getSteamId(str: string): Promise<string | null> {
+    let urls = [this.ID_URL, this.PROFILE_URL];
+
+    const id = this.parseProfileLink(str, 'id');
+    const profile = this.parseProfileLink(str, 'profiles');
+    if (id != null) {
+      urls = [this.ID_URL];
+      str = id;
+    } else if (profile != null) {
+      urls = [this.PROFILE_URL];
+      str = profile;
+    }
+
+    let actualId = null;
+    for (const url of urls) {
+      const request$ = this.http
+        .get(`https://proxy.corsfix.com/?${url}/${str}?xml=1`, { responseType: 'text' })
+        .pipe(map((d) => new DOMParser().parseFromString(d, 'application/xhtml+xml')));
+      const response = await lastValueFrom(request$);
+      const error = response.getElementsByTagName('error').item(0);
+      if (error == null) {
+        actualId = response.getElementsByTagName('steamID64').item(0)!.textContent;
+        break;
+      }
+    }
+
+    return actualId;
+  }
 
   async getLeaderboardEntry(
     leaderboardId: Leaderboard,
@@ -29,12 +67,12 @@ export class SteamService {
         { responseType: 'text' },
       )
       .pipe(map((d) => new DOMParser().parseFromString(d, 'application/xhtml+xml')));
-    const response = await lastValueFrom(request$);
+    const response = await lastValueFrom(request$).catch();
     const error = response.getElementsByTagName('error').item(0);
     if (error) throw new Error(error.textContent);
 
     const entries = response.getElementsByTagName('entries').item(0);
-    if (entries == null) throw new Error('Could not get any entries');
+    if (entries == null || entries.firstChild == null) throw new Error('Could not get any entries');
 
     const rank = Number.parseInt(
       entries.getElementsByTagName('rank').item(0)!.firstChild!.textContent!,
@@ -68,13 +106,19 @@ export class SteamService {
     return entries;
   }
 
-  async getLeaderboardEntriesFast(steamId: string): Promise<Record<string, LeaderboardEntry>> {
+  async getLeaderboardEntriesFast(
+    steamId: string,
+    existingEntries?: WritableSignal<Record<any, any>>,
+  ): Promise<Record<string, LeaderboardEntry>> {
     return Promise.all(
-      Object.values(Leaderboard).map((leaderboardId) =>
-        this.getLeaderboardEntry(leaderboardId, steamId).then((entry) => ({
-          [leaderboardId]: entry,
-        })),
-      ),
+      Object.values(Leaderboard)
+        // .slice(0, 11)
+        .map((leaderboardId) =>
+          this.getLeaderboardEntry(leaderboardId, steamId).then((entry) => {
+            existingEntries?.set({ ...existingEntries(), [leaderboardId]: entry });
+            return { [leaderboardId]: entry };
+          }),
+        ),
     ).then((entires) => entires.reduce((acc, curr) => ({ ...acc, ...curr }), {}));
   }
 }

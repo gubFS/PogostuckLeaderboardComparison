@@ -72,7 +72,8 @@ export class App {
       });
 
     this.router.navigateByUrl(`/?steamId${playerNum}=${steamUser['id']}`);
-    this.router.navigate(['/'], {
+    this.router.navigate([], {
+      relativeTo: this.activatedRoute,
       queryParams: { ...this.queryParams, [`steamId${playerNum}`]: steamUser['id'] },
     });
   }
@@ -81,6 +82,7 @@ export class App {
     (this.doc.activeElement as HTMLInputElement).blur();
   }
 
+  justLoaded = true;
   constructor() {
     this.form = this.fb.group({
       player1: this.fb.control(null, { updateOn: 'blur' }),
@@ -89,8 +91,11 @@ export class App {
 
     this.activatedRoute.queryParams.subscribe((queries) => {
       this.queryParams = queries;
-      if (queries['steamId1']) this.form.get('player1')?.setValue(queries['steamId1']);
-      if (queries['steamId2']) this.form.get('player2')?.setValue(queries['steamId2']);
+      if (queries['steamId1'])
+        this.form.get('player1')?.setValue(queries['steamId1'], { emitEvent: this.justLoaded });
+      if (queries['steamId2'])
+        this.form.get('player2')?.setValue(queries['steamId2'], { emitEvent: this.justLoaded });
+      if (queries['steamId1'] || queries['steamId2']) this.justLoaded = false;
     });
 
     this.form

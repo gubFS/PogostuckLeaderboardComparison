@@ -40,7 +40,12 @@ export class SteamService {
     for (const url of urls) {
       const request$ = this.http
         .get(`${this.PROXY_URL}${url}/${str}?xml=1`, { responseType: 'text' })
-        .pipe(map((d) => new DOMParser().parseFromString(d, 'application/xhtml+xml')));
+        .pipe(
+          map((d) => {
+            if (d.includes('"status": 429')) throw new Error('Rate limited, try again in a minute');
+            return new DOMParser().parseFromString(d, 'application/xhtml+xml');
+          }),
+        );
       const response = await lastValueFrom(request$);
       const error = response.getElementsByTagName('error').item(0);
       if (error == null) {

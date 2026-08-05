@@ -1,0 +1,28 @@
+<form [formGroup]="form">
+  <div>
+    <input type='text' placeholder="Player 1" formControlName="player1"/>
+  </div>
+  <div>
+    <input type='text' placeholder="Player 2" formControlName="player2"/>
+  </div>
+</form>
+
+<table [style]="{width: '100%'}">
+  <tr>
+    <th>
+      Leaderboard
+    </th>
+    <th>
+      Score
+    </th>
+    <th>
+      Difference
+    </th>
+    <th>
+      Score
+    </th>
+  </tr>
+  @for(leaderboardId of leaderboardIds(); track leaderboardId){
+    <app-comparison-row [leaderboardId]="leaderboardId" [player1]="player1()" [player2]="player2()" [style]="{display:'contents'}"></app-comparison-row>
+  }
+</table>

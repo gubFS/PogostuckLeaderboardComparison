@@ -1,0 +1,7 @@
+<tr>
+  <th>{{ config().name }}</th>
+  <td [class]="classes()">{{ formatScore(value1()?.score) || 'None' }}</td>
+  <td [class]="classes()">{{ diff() != null ? `${isWorse() ? '+' : ''}${isBetter() ? '-' : ''}${formatScore(diff()!)}` :
+    'None' }}</td>
+  <td [class]="classesOpponent()">{{ formatScore(value2()?.score) || 'None' }}</td>
+</tr>

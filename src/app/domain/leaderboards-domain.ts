@@ -6,7 +6,7 @@ export enum Leaderboard {
   MAP1_NAS = '8015946',
   MAP1_PUZZLE = '15785677',
   MAP1_UD = '10155419',
-  RUBBERBAND = '3477751',
+  MAP1_RUBBERBAND = '3477751',
 
   MAP1_MICRO_NOBOOST = '15885501',
   MAP1_MICRO_REGULAR = '15885496',
@@ -40,3 +40,125 @@ export interface LeaderboardEntry {
   rank: number;
   score: number;
 }
+
+export const leaderboardConfig: Record<Leaderboard, any> = {
+  [Leaderboard.MAP1_REGULAR]: {
+    name: 'Map 1: Regular',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_SKIPLESS]: {
+    name: 'Map 1: Skipless',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_ICE]: {
+    name: 'Map 1: Ice',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_INVISIBLE]: {
+    name: 'Map 1: Invisible',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_NAS]: {
+    name: 'Map 1: NAS',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_PUZZLE]: {
+    name: 'Map 1: Puzzle',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_UD]: {
+    name: 'Map 1: UD',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_RUBBERBAND]: {
+    name: 'Map 1: Rubberband',
+    isTime: true,
+  },
+
+  [Leaderboard.MAP1_MICRO_NOBOOST]: {
+    name: 'Map 1 Micro: No Boost',
+    isTime: true,
+  },
+  [Leaderboard.MAP1_MICRO_REGULAR]: {
+    name: 'Map 1 Micro: Regular',
+    isTime: true,
+  },
+
+  [Leaderboard.MAP2_REGULAR]: {
+    name: 'Map 2: Regular',
+    isTime: true,
+  },
+  [Leaderboard.MAP2_DJ]: {
+    name: 'Map 2: Double Jump',
+    isTime: true,
+  },
+  [Leaderboard.MAP2_720]: {
+    name: 'Map 2: 720',
+    isTime: true,
+  },
+  [Leaderboard.MAP2_PUZZLE]: {
+    name: 'Map 2: Puzzle',
+    isTime: true,
+  },
+  [Leaderboard.MAP2_UD]: {
+    name: 'Map 2: Upside Down',
+    isTime: true,
+  },
+
+  [Leaderboard.MAP3_REGULAR]: {
+    name: 'Map 3: Regular',
+    isTime: true,
+  },
+  [Leaderboard.MAP3_DJ]: {
+    name: 'Map 3: Double Jump',
+    isTime: true,
+  },
+  [Leaderboard.MAP3_PUZZLE]: {
+    name: 'Map 3: Puzzle',
+    isTime: true,
+  },
+  [Leaderboard.MAP3_UD]: {
+    name: 'Map 3: Upside Down',
+    isTime: true,
+  },
+
+  [Leaderboard.DRAKULAS_CASTLE]: {
+    name: "Drakula's Castle",
+    isTime: true,
+  },
+  [Leaderboard.RIBBON_CHALLENG]: {
+    name: 'Ribbon Challenge',
+    isTime: true,
+  },
+
+  [Leaderboard.LOOT_SOLO]: {
+    name: 'Loot Solo',
+    isTime: false,
+  },
+  [Leaderboard.LOOT_COOP]: {
+    name: 'Loot Coop',
+    isTime: false,
+  },
+  [Leaderboard.LOOT_SPEEDRUN]: {
+    name: 'Loot Speedrun',
+    isTime: true,
+  },
+
+  [Leaderboard.SKATE]: {
+    name: 'Skate',
+    isTime: false,
+  },
+
+  [Leaderboard.MASTERY]: {
+    name: 'Mastery',
+    isTime: false,
+  },
+  [Leaderboard.LEGEND_NUMBER]: {
+    name: 'Legend Number',
+    isTime: false,
+  },
+  [Leaderboard.LEGEND_TIME]: {
+    name: 'Legend Time',
+    isTime: true,
+  },
+};

@@ -30,8 +30,11 @@ export class SteamService {
       )
       .pipe(map((d) => new DOMParser().parseFromString(d, 'application/xhtml+xml')));
     const response = await lastValueFrom(request$);
+    const error = response.getElementsByTagName('error').item(0);
+    if (error) throw new Error(error.textContent);
+
     const entries = response.getElementsByTagName('entries').item(0);
-    if (entries == null) throw new Error();
+    if (entries == null) throw new Error('Could not get any entries');
 
     const rank = Number.parseInt(
       entries.getElementsByTagName('rank').item(0)!.firstChild!.textContent!,
@@ -51,7 +54,7 @@ export class SteamService {
 
   async getLeaderboardEntriesSlow(steamId: string): Promise<Record<string, LeaderboardEntry>> {
     const entries: Record<string, LeaderboardEntry> = {};
-    for (const leaderboardId of Object.values(Leaderboard).slice(0, 3)) {
+    for (const leaderboardId of Object.values(Leaderboard)) {
       const entry = await this.getLeaderboardEntry(leaderboardId, steamId);
       entries[leaderboardId] = entry;
     }

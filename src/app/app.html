@@ -14,11 +14,11 @@
     <tr>
       <td>
         <input type='text' placeholder="SteamID or URL" title="e.g. 'https://steamcommunity.com/id/pogostuckplayer1/'"
-          formControlName="player1" />
+          formControlName="player1" (keyup.enter)="onEnter()" />
       </td>
       <td>
         <input type='text' placeholder="SteamID or URL" title="e.g. 'https://steamcommunity.com/id/pogostuckplayer2/'"
-          formControlName="player2" />
+          formControlName="player2" (keyup.enter)="onEnter()" />
       </td>
     </tr>
   </table>

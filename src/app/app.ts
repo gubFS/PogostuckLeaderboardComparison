@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, DOCUMENT, inject, signal, WritableSignal } from '@angular/core';
 import { SteamService } from './services/steam-service';
 import { Leaderboard } from './domain/leaderboards-domain';
 import { ComparisonRow } from './comparison-row/comparison-row';
@@ -13,6 +13,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 export class App {
   steamService = inject(SteamService);
   fb = inject(FormBuilder);
+  doc = inject(DOCUMENT);
 
   error = signal('');
 
@@ -59,6 +60,10 @@ export class App {
             : err,
         );
       });
+  }
+
+  onEnter() {
+    (this.doc.activeElement as HTMLInputElement).blur();
   }
 
   constructor() {

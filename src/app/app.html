@@ -1,11 +1,29 @@
+<p>Enter the SteamID for each player</p>
+
 <form [formGroup]="form">
-  <div>
-    <input type='text' placeholder="Player 1" formControlName="player1"/>
-  </div>
-  <div>
-    <input type='text' placeholder="Player 2" formControlName="player2"/>
-  </div>
+  <table [style]="{width: '100%', 'text-align': 'center'}">
+    <tr>
+      <th>
+        Player 1
+      </th>
+      <th>
+        Player 2
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <input type='text' placeholder="SteamID" formControlName="player1" />
+      </td>
+      <td>
+        <input type='text' placeholder="SteamID" formControlName="player2" />
+      </td>
+    </tr>
+  </table>
 </form>
+
+<br />
+<br />
+<br />
 
 <table [style]="{width: '100%'}">
   <tr>
@@ -23,6 +41,7 @@
     </th>
   </tr>
   @for(leaderboardId of leaderboardIds(); track leaderboardId){
-    <app-comparison-row [leaderboardId]="leaderboardId" [player1]="player1()" [player2]="player2()" [style]="{display:'contents'}"></app-comparison-row>
+  <app-comparison-row [leaderboardId]="leaderboardId" [player1]="player1()" [player2]="player2()"
+    [style]="{display:'contents'}"></app-comparison-row>
   }
 </table>

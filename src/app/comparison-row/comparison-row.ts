@@ -33,10 +33,15 @@ export class ComparisonRow {
     this.diff() != null ? this.diff()! * (this.config().lowerIsBetter ? 1 : -1) < 0 : false,
   );
 
-  classes = computed(() => ({ worse: this.isWorse(), better: this.isBetter() }));
+  classes = computed(() => ({
+    worse: this.isWorse(),
+    better: this.isBetter(),
+    wr: this.value1()?.rank == 1,
+  }));
   classesOpponent = computed(() => ({
     worse: this.isBetter() ? !this.isWorse() : false,
     better: this.isWorse() ? !this.isBetter() : false,
+    wr: this.value2()?.rank == 1,
   }));
 
   diffPrefix = computed(() => {

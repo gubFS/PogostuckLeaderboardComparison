@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, Signal, WritableSignal } from '@angular/core';
 import { lastValueFrom, map } from 'rxjs';
 import { Leaderboard, LeaderboardEntry } from '../domain/leaderboards-domain';
 
@@ -48,15 +48,22 @@ export class SteamService {
     };
   }
 
-  async getLeaderboardEntries(steamId: string): Promise<Record<string, LeaderboardEntry>> {
-    return this.getLeaderboardEntriesSlow(steamId);
+  async getLeaderboardEntries(
+    steamId: string,
+    entries?: WritableSignal<Record<any, any>>,
+  ): Promise<Record<string, LeaderboardEntry>> {
+    return this.getLeaderboardEntriesSlow(steamId, entries);
   }
 
-  async getLeaderboardEntriesSlow(steamId: string): Promise<Record<string, LeaderboardEntry>> {
+  async getLeaderboardEntriesSlow(
+    steamId: string,
+    existingEntries?: WritableSignal<Record<any, any>>,
+  ): Promise<Record<string, LeaderboardEntry>> {
     const entries: Record<string, LeaderboardEntry> = {};
     for (const leaderboardId of Object.values(Leaderboard)) {
       const entry = await this.getLeaderboardEntry(leaderboardId, steamId);
       entries[leaderboardId] = entry;
+      existingEntries?.set({ ...entries });
     }
     return entries;
   }

@@ -22,7 +22,7 @@ export class App {
   player2 = signal({});
 
   async updatePlayer(player: WritableSignal<any>, steamId: string) {
-    const entries = await this.steamService.getLeaderboardEntries(steamId);
+    const entries = await this.steamService.getLeaderboardEntries(steamId, player);
     player.set(entries);
   }
 

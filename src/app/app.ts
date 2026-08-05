@@ -29,6 +29,7 @@ export class App {
   player2Name = signal('Player 2');
 
   queryParams = {};
+  loadQueryParams = true;
 
   async updatePlayer(
     player: WritableSignal<any>,
@@ -37,6 +38,7 @@ export class App {
     playerNum: number,
   ) {
     this.error.set('loading...');
+    this.loadQueryParams = false;
     if (str === '') return;
 
     const steamUser = await this.steamService.getSteamId(str).catch((err) => {
@@ -82,7 +84,6 @@ export class App {
     (this.doc.activeElement as HTMLInputElement).blur();
   }
 
-  justLoaded = true;
   constructor() {
     this.form = this.fb.group({
       player1: this.fb.control(null, { updateOn: 'blur' }),
@@ -92,10 +93,13 @@ export class App {
     this.activatedRoute.queryParams.subscribe((queries) => {
       this.queryParams = queries;
       if (queries['steamId1'])
-        this.form.get('player1')?.setValue(queries['steamId1'], { emitEvent: this.justLoaded });
+        this.form
+          .get('player1')
+          ?.setValue(queries['steamId1'], { emitEvent: this.loadQueryParams });
       if (queries['steamId2'])
-        this.form.get('player2')?.setValue(queries['steamId2'], { emitEvent: this.justLoaded });
-      if (queries['steamId1'] || queries['steamId2']) this.justLoaded = false;
+        this.form
+          .get('player2')
+          ?.setValue(queries['steamId2'], { emitEvent: this.loadQueryParams });
     });
 
     this.form

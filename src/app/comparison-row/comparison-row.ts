@@ -22,7 +22,9 @@ export class ComparisonRow {
     () => this.player2()[this.leaderboardId()] || null,
   );
   diff: Signal<number | null> = computed(() =>
-    this.value1() && this.value2() ? this.value1()!.score - this.value2()!.score : null,
+    this.value1() != null && this.value2() != null
+      ? this.value1()!.score - this.value2()!.score
+      : null,
   );
   isWorse: Signal<boolean> = computed(() =>
     this.diff() != null ? this.diff()! * (this.config().lowerIsBetter ? 1 : -1) > 0 : false,
@@ -43,7 +45,7 @@ export class ComparisonRow {
   });
 
   formatScore(time: number | undefined): string | undefined {
-    if (time == undefined) return undefined;
+    if (time == undefined || Number.isNaN(time)) return undefined;
     time = Math.abs(time);
     if (this.config().isTime) {
       const ms = time % 1000;

@@ -1,7 +1,7 @@
 <tr [class.even]="even()">
   <th [style]="{width: 'min-content'}">{{ config().name }}</th>
   <td [class]="classes()">(#{{ value1()?.rank }}) {{ formatScore(value1()?.score) || 'None' }}</td>
-  <td [class]="classes()">{{ diff() != null ? `${diffPrefix()}${formatScore(diff()!)}` :
-    'None' }}</td>
+  <td [class]="classes()">{{ formatScore(diff() || undefined) ? `${diffPrefix()}${formatScore(diff()!)}` : 'None' }}
+  </td>
   <td [class]="classesOpponent()">(#{{ value2()?.rank }}) {{ formatScore(value2()?.score) || 'None' }}</td>
 </tr>

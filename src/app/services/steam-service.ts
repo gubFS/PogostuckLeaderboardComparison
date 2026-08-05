@@ -10,6 +10,8 @@ const asyncTimeout = (ms: number) => new Promise((resolve) => setTimeout(resolve
 })
 export class SteamService {
   private http = inject(HttpClient);
+  PROXY_URL = 'https://corsproxy.io/?url=';
+
   LEADERBOARDS_URL = 'https://steamcommunity.com/stats/688130/leaderboards';
   ID_URL = 'https://steamcommunity.com/id';
   PROFILE_URL = 'https://steamcommunity.com/profiles';
@@ -37,7 +39,7 @@ export class SteamService {
     let actualId = null;
     for (const url of urls) {
       const request$ = this.http
-        .get(`https://proxy.corsfix.com/?${url}/${str}?xml=1`, { responseType: 'text' })
+        .get(`${this.PROXY_URL}${url}/${str}?xml=1`, { responseType: 'text' })
         .pipe(map((d) => new DOMParser().parseFromString(d, 'application/xhtml+xml')));
       const response = await lastValueFrom(request$);
       const error = response.getElementsByTagName('error').item(0);
@@ -58,10 +60,9 @@ export class SteamService {
     steamId: string,
   ): Promise<LeaderboardEntry> {
     const request$ = this.http
-      .get(
-        `https://proxy.corsfix.com/?${this.LEADERBOARDS_URL}/${leaderboardId}?xml=1&steamid=${steamId}`,
-        { responseType: 'text' },
-      )
+      .get(`${this.PROXY_URL}${this.LEADERBOARDS_URL}/${leaderboardId}?xml=1&steamid=${steamId}`, {
+        responseType: 'text',
+      })
       .pipe(map((d) => new DOMParser().parseFromString(d, 'application/xhtml+xml')));
     const response = await lastValueFrom(request$).catch();
     const error = response.getElementsByTagName('error').item(0);
@@ -86,7 +87,7 @@ export class SteamService {
     steamId: string,
     entries?: WritableSignal<Record<any, any>>,
   ): Promise<Record<string, LeaderboardEntry>> {
-    return this.getLeaderboardEntriesMedium(steamId, entries);
+    return this.getLeaderboardEntriesMedium(steamId, entries, 10);
   }
 
   async getLeaderboardEntriesSlow(
@@ -105,6 +106,7 @@ export class SteamService {
   async getLeaderboardEntriesMedium(
     steamId: string,
     existingEntries?: WritableSignal<Record<any, any>>,
+    waitTime: number = 100,
   ): Promise<Record<string, LeaderboardEntry>> {
     const entryPromises: Promise<Record<string, LeaderboardEntry>>[] = [];
     for (const leaderboardId of Object.values(Leaderboard)) {
@@ -113,7 +115,7 @@ export class SteamService {
         return { [leaderboardId]: entry };
       });
       entryPromises.push(entryPromise);
-      await asyncTimeout(100);
+      await asyncTimeout(waitTime);
     }
 
     return Promise.all(entryPromises).then((entries) =>

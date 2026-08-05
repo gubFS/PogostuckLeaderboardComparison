@@ -3,6 +3,7 @@ import { SteamService } from './services/steam-service';
 import { Leaderboard } from './domain/leaderboards-domain';
 import { ComparisonRow } from './comparison-row/comparison-row';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -11,9 +12,11 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
   styleUrl: './app.css',
 })
 export class App {
-  steamService = inject(SteamService);
-  fb = inject(FormBuilder);
-  doc = inject(DOCUMENT);
+  private steamService = inject(SteamService);
+  private fb = inject(FormBuilder);
+  private doc = inject(DOCUMENT);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
 
   error = signal('');
 
@@ -25,7 +28,14 @@ export class App {
   player2 = signal({});
   player2Name = signal('Player 2');
 
-  async updatePlayer(player: WritableSignal<any>, playerName: WritableSignal<string>, str: string) {
+  queryParams = {};
+
+  async updatePlayer(
+    player: WritableSignal<any>,
+    playerName: WritableSignal<string>,
+    str: string,
+    playerNum: number,
+  ) {
     this.error.set('loading...');
     if (str === '') return;
 
@@ -60,6 +70,11 @@ export class App {
             : err,
         );
       });
+
+    this.router.navigateByUrl(`/?steamId${playerNum}=${steamUser['id']}`);
+    this.router.navigate(['/'], {
+      queryParams: { ...this.queryParams, [`steamId${playerNum}`]: steamUser['id'] },
+    });
   }
 
   onEnter() {
@@ -72,13 +87,21 @@ export class App {
       player2: this.fb.control(null, { updateOn: 'blur' }),
     });
 
+    this.activatedRoute.queryParams.subscribe((queries) => {
+      this.queryParams = queries;
+      if (queries['steamId1']) this.form.get('player1')?.setValue(queries['steamId1']);
+      if (queries['steamId2']) this.form.get('player2')?.setValue(queries['steamId2']);
+    });
+
     this.form
       .get('player1')
-      ?.valueChanges.subscribe((value) => this.updatePlayer(this.player1, this.player1Name, value));
+      ?.valueChanges.subscribe((value) =>
+        this.updatePlayer(this.player1, this.player1Name, value, 1),
+      );
     this.form
       .get('player2')
       ?.valueChanges.subscribe(
-        async (value) => await this.updatePlayer(this.player2, this.player2Name, value),
+        async (value) => await this.updatePlayer(this.player2, this.player2Name, value, 2),
       );
   }
 }

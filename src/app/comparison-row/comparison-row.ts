@@ -24,8 +24,12 @@ export class ComparisonRow {
   diff: Signal<number | null> = computed(() =>
     this.value1() && this.value2() ? this.value1()!.score - this.value2()!.score : null,
   );
-  isWorse: Signal<boolean> = computed(() => (this.diff() ? this.diff()! > 0 : false));
-  isBetter: Signal<boolean> = computed(() => (this.diff() ? this.diff()! < 0 : false));
+  isWorse: Signal<boolean> = computed(() =>
+    this.diff() != null ? this.diff()! * (this.config().lowerIsBetter ? 1 : -1) > 0 : false,
+  );
+  isBetter: Signal<boolean> = computed(() =>
+    this.diff() != null ? this.diff()! * (this.config().lowerIsBetter ? 1 : -1) < 0 : false,
+  );
 
   classes = computed(() => ({ worse: this.isWorse(), better: this.isBetter() }));
   classesOpponent = computed(() => ({
@@ -33,8 +37,14 @@ export class ComparisonRow {
     better: this.isWorse() ? !this.isBetter() : false,
   }));
 
+  diffPrefix = computed(() => {
+    if (this.diff() == null || this.diff() === 0) return '';
+    return this.isBetter() === this.config().lowerIsBetter ? '-' : '+';
+  });
+
   formatScore(time: number | undefined): string | undefined {
     if (time == undefined) return undefined;
+    time = Math.abs(time);
     if (this.config().isTime) {
       const ms = time % 1000;
       const s = Math.floor(time / 1000) % 60;

@@ -5,3 +5,7 @@
 .better {
   color: green;
 }
+
+td {
+  text-align: center;
+}

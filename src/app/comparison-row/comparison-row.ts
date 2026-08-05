@@ -1,10 +1,9 @@
-import { Component, computed, effect, input, InputSignal, Signal } from '@angular/core';
+import { Component, computed, input, InputSignal, Signal } from '@angular/core';
 import { Leaderboard, leaderboardConfig, LeaderboardEntry } from '../domain/leaderboards-domain';
-import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-comparison-row',
-  imports: [JsonPipe],
+  imports: [],
   templateUrl: './comparison-row.html',
   styleUrl: './comparison-row.css',
 })

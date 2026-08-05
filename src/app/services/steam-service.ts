@@ -1,17 +1,8 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { inject, Injectable, Signal, WritableSignal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, WritableSignal } from '@angular/core';
 import { lastValueFrom, map } from 'rxjs';
 import { Leaderboard, LeaderboardEntry } from '../domain/leaderboards-domain';
 
-// const retry = (fn: Function, retries: number, waitAmount: number) =>
-//   fn().catch(async (err: Error) => {
-//     if (retries <= 0) return Promise.reject(err);
-//     console.log('retrying start');
-//     await new Promise((resolve) => setTimeout(resolve, waitAmount));
-//     console.log('retrying end');
-//     return retry(fn, retries - 1, waitAmount);
-//   });
-//
 const asyncTimeout = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Injectable({

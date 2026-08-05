@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, effect, inject } from '@angular/core';
+import { SteamService } from './services/steam-service';
+import { Leaderboard } from './domain/leaderboards-domain';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('PogostuckLeaderboardComparision');
+  steamService = inject(SteamService);
+
+  constructor() {
+    effect(async () => {
+      console.log(await this.steamService.getLeaderboardEntries('76561198113119323'));
+    });
+  }
 }

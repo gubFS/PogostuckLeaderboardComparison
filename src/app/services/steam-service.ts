@@ -70,13 +70,13 @@ export class SteamService {
 
     const entries = response.getElementsByTagName('entries').item(0);
     if (entries == null || entries.firstChild == null) return {} as LeaderboardEntry;
+    const entry = [...entries.childNodes.values()].find(
+      (entry) => entry.firstChild?.textContent == steamId,
+    );
+    if (entry == null || entry.firstChild == null) return {} as LeaderboardEntry;
 
-    const rank = Number.parseInt(
-      entries.getElementsByTagName('rank').item(0)!.firstChild!.textContent!,
-    );
-    const score = Number.parseInt(
-      entries.getElementsByTagName('score').item(0)!.firstChild!.textContent!,
-    );
+    const rank = Number.parseInt(entry.childNodes.item(2)!.textContent!);
+    const score = Number.parseInt(entry.childNodes.item(1)!.textContent!);
     return {
       rank,
       score: leaderboardId === Leaderboard.LEGEND_NUMBER ? rank : score,

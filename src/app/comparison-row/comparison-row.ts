@@ -57,6 +57,6 @@ export class ComparisonRow {
       str += `${ms.toString().padStart(3, '0')}`;
       return str;
     }
-    return `${time}`;
+    return `${time.toString().replace(/(?!^)(?=(?:\d{3})+(?:\.|$))/gm, ' ')}`;
   }
 }

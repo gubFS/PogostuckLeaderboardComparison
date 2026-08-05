@@ -27,7 +27,7 @@
 
 <table [style]="{width: '100%'}">
   <tr>
-    <th>
+    <th [style]="{width: 'min-content'}">
       Leaderboard
     </th>
     <th>
@@ -40,8 +40,8 @@
       Score
     </th>
   </tr>
-  @for(leaderboardId of leaderboardIds(); track leaderboardId){
+  @for(leaderboardId of leaderboardIds(); track leaderboardId; let even = $even){
   <app-comparison-row [leaderboardId]="leaderboardId" [player1]="player1()" [player2]="player2()"
-    [style]="{display:'contents'}"></app-comparison-row>
+    [style]="{display:'contents'}" [even]="even"></app-comparison-row>
   }
 </table>

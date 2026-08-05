@@ -11,6 +11,7 @@ import { JsonPipe } from '@angular/common';
 export class ComparisonRow {
   leaderboardId = input.required<Leaderboard>();
   config = computed(() => leaderboardConfig[this.leaderboardId()]);
+  even = input(false);
 
   player1: InputSignal<Record<Leaderboard, LeaderboardEntry> | Record<any, any>> = input({});
   player2: InputSignal<Record<Leaderboard, LeaderboardEntry> | Record<any, any>> = input({});

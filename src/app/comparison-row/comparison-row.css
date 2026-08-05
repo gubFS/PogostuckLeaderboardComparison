@@ -6,6 +6,10 @@
   color: green;
 }
 
+.even {
+  background-color: lightsteelblue;
+}
+
 td {
   text-align: center;
 }

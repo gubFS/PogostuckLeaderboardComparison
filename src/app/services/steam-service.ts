@@ -44,7 +44,7 @@ export class SteamService {
     );
     return {
       rank,
-      score,
+      score: leaderboardId === Leaderboard.LEGEND_NUMBER ? rank : score,
     };
   }
 

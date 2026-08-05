@@ -28,7 +28,7 @@ export class SteamService {
     return null;
   }
 
-  async getSteamId(str: string): Promise<string | null> {
+  async getSteamId(str: string): Promise<Record<string, string> | null> {
     let urls = [this.ID_URL, this.PROFILE_URL];
 
     const id = this.parseProfileLink(str, 'id');
@@ -49,7 +49,10 @@ export class SteamService {
       const response = await lastValueFrom(request$);
       const error = response.getElementsByTagName('error').item(0);
       if (error == null) {
-        actualId = response.getElementsByTagName('steamID64').item(0)!.textContent;
+        actualId = {
+          id: response.getElementsByTagName('steamID64').item(0)!.textContent,
+          name: response.getElementsByTagName('steamID').item(0)!.textContent,
+        };
         break;
       }
     }

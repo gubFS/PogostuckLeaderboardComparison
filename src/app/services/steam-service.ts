@@ -11,6 +11,8 @@ import { Leaderboard, LeaderboardEntry } from '../domain/leaderboards-domain';
 //     console.log('retrying end');
 //     return retry(fn, retries - 1, waitAmount);
 //   });
+//
+const asyncTimeout = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Injectable({
   providedIn: 'root',
@@ -75,7 +77,7 @@ export class SteamService {
     if (error) throw new Error(error.textContent);
 
     const entries = response.getElementsByTagName('entries').item(0);
-    if (entries == null || entries.firstChild == null) throw new Error('Could not get any entries');
+    if (entries == null || entries.firstChild == null) return {} as LeaderboardEntry;
 
     const rank = Number.parseInt(
       entries.getElementsByTagName('rank').item(0)!.firstChild!.textContent!,
@@ -93,7 +95,7 @@ export class SteamService {
     steamId: string,
     entries?: WritableSignal<Record<any, any>>,
   ): Promise<Record<string, LeaderboardEntry>> {
-    return this.getLeaderboardEntriesSlow(steamId, entries);
+    return this.getLeaderboardEntriesMedium(steamId, entries);
   }
 
   async getLeaderboardEntriesSlow(
@@ -107,6 +109,25 @@ export class SteamService {
       existingEntries?.set({ ...entries });
     }
     return entries;
+  }
+
+  async getLeaderboardEntriesMedium(
+    steamId: string,
+    existingEntries?: WritableSignal<Record<any, any>>,
+  ): Promise<Record<string, LeaderboardEntry>> {
+    const entryPromises: Promise<Record<string, LeaderboardEntry>>[] = [];
+    for (const leaderboardId of Object.values(Leaderboard)) {
+      const entryPromise = this.getLeaderboardEntry(leaderboardId, steamId).then((entry) => {
+        existingEntries?.set({ ...existingEntries(), [leaderboardId]: entry });
+        return { [leaderboardId]: entry };
+      });
+      entryPromises.push(entryPromise);
+      await asyncTimeout(100);
+    }
+
+    return Promise.all(entryPromises).then((entries) =>
+      entries.reduce((acc, curr) => ({ ...acc, ...curr }), {}),
+    );
   }
 
   async getLeaderboardEntriesFast(

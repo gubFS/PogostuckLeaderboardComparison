@@ -37,9 +37,9 @@ export class App {
     str: string,
     playerNum: number,
   ) {
+    if (str === '') return;
     this.error.set('loading...');
     this.loadQueryParams = false;
-    if (str === '') return;
 
     const steamUser = await this.steamService.getSteamId(str).catch((err) => {
       this.error.set(

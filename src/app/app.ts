@@ -4,6 +4,7 @@ import { ComparisonRow } from './comparison-row/comparison-row';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LeaderboardService } from './services/leaderboard-service';
+import { skip } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -31,7 +32,7 @@ export class App {
   queryParams = {};
   loadQueryParams = true;
 
-  async updatePlayer(
+  public updatePlayer(
     player: WritableSignal<any>,
     playerName: WritableSignal<string>,
     str: string,
@@ -39,7 +40,6 @@ export class App {
   ) {
     if (str === '') return;
     this.error.set('loading...');
-    this.loadQueryParams = false;
 
     this.leaderboardService
       .getUserRankings(str)
@@ -60,17 +60,17 @@ export class App {
       });
   }
 
-  onEnter() {
+  public onEnter() {
     (this.doc.activeElement as HTMLInputElement).blur();
   }
 
-  constructor() {
+  public constructor() {
     this.form = this.fb.group({
       player1: this.fb.control(null, { updateOn: 'blur' }),
       player2: this.fb.control(null, { updateOn: 'blur' }),
     });
 
-    this.activatedRoute.queryParams.subscribe((queries) => {
+    this.activatedRoute.queryParams.pipe(skip(1)).subscribe((queries) => {
       this.queryParams = queries;
       if (queries['steamId1'])
         this.form
@@ -80,6 +80,7 @@ export class App {
         this.form
           .get('player2')
           ?.setValue(queries['steamId2'], { emitEvent: this.loadQueryParams });
+      this.loadQueryParams = false;
     });
 
     this.form
@@ -89,8 +90,8 @@ export class App {
       );
     this.form
       .get('player2')
-      ?.valueChanges.subscribe(
-        async (value) => await this.updatePlayer(this.player2, this.player2Name, value, 2),
+      ?.valueChanges.subscribe((value) =>
+        this.updatePlayer(this.player2, this.player2Name, value, 2),
       );
   }
 }

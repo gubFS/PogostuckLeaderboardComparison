@@ -1,9 +1,9 @@
 import { Component, computed, DOCUMENT, inject, signal, WritableSignal } from '@angular/core';
-import { SteamService } from './services/steam-service';
-import { Leaderboard } from './domain/leaderboards-domain';
+import { Leaderboard, UserRankings } from './domain/leaderboards-domain';
 import { ComparisonRow } from './comparison-row/comparison-row';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LeaderboardService } from './services/leaderboard-service';
 
 @Component({
   selector: 'app-root',
@@ -12,11 +12,11 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrl: './app.css',
 })
 export class App {
-  private steamService = inject(SteamService);
-  private fb = inject(FormBuilder);
-  private doc = inject(DOCUMENT);
-  private activatedRoute = inject(ActivatedRoute);
-  private router = inject(Router);
+  private readonly leaderboardService = inject(LeaderboardService);
+  private readonly fb = inject(FormBuilder);
+  private readonly doc = inject(DOCUMENT);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   error = signal('');
 
@@ -41,43 +41,23 @@ export class App {
     this.error.set('loading...');
     this.loadQueryParams = false;
 
-    const steamUser = await this.steamService.getSteamId(str).catch((err) => {
-      this.error.set(
-        typeof err == 'object'
-          ? err.status == 0 || err.status == 429
-            ? 'Rate limited, try again in a minute'
-            : err.message
-          : err,
-      );
-    });
-    if (steamUser == null) {
-      this.error.set(`Could not find account with ID '${str}'`);
-      return;
-    }
-
-    player.set({});
-    playerName.set(steamUser['name']);
-    await this.steamService
-      .getLeaderboardEntries(steamUser['id'], player)
-      .then((entries) => {
-        player.set(entries);
+    this.leaderboardService
+      .getUserRankings(str)
+      .then((userRankings: UserRankings) => {
+        playerName.set(userRankings.name);
+        player.set(userRankings.leaderboards);
         this.error.set('');
-      })
-      .catch((err) => {
-        this.error.set(
-          typeof err == 'object'
-            ? err.status == 0 || err.status == 429
-              ? 'Rate limited, try again in a minute'
-              : err.message
-            : err,
-        );
-      });
 
-    this.router.navigateByUrl(`/?steamId${playerNum}=${steamUser['id']}`);
-    this.router.navigate([], {
-      relativeTo: this.activatedRoute,
-      queryParams: { ...this.queryParams, [`steamId${playerNum}`]: steamUser['id'] },
-    });
+        this.router.navigateByUrl(`/?steamId${playerNum}=${userRankings.id}`);
+        this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: { ...this.queryParams, [`steamId${playerNum}`]: userRankings.id },
+        });
+      })
+      .catch(() => {
+        this.error.set(`Could not find account with ID '${str}'`);
+        return;
+      });
   }
 
   onEnter() {

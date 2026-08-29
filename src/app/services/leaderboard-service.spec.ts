@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SteamService } from './steam-service';
+import { LeaderboardService } from './leaderboard-service';
 
-describe('SteamService', () => {
-  let service: SteamService;
+describe('LeaderboardService', () => {
+  let service: LeaderboardService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(SteamService);
+    service = TestBed.inject(LeaderboardService);
   });
 
   it('should be created', () => {

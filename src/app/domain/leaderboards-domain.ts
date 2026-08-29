@@ -41,6 +41,12 @@ export interface LeaderboardEntry {
   score: number;
 }
 
+export interface UserRankings {
+  id: string;
+  name: string;
+  leaderboards: Record<Leaderboard, LeaderboardEntry>;
+}
+
 export const leaderboardConfig: Record<Leaderboard, any> = {
   [Leaderboard.MAP1_REGULAR]: {
     name: 'Map 1: Regular',

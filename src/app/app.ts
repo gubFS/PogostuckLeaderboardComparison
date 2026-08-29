@@ -54,8 +54,8 @@ export class App {
           queryParams: { ...this.queryParams, [`steamId${playerNum}`]: userRankings.id },
         });
       })
-      .catch(() => {
-        this.error.set(`Could not find account with ID '${str}'`);
+      .catch((e) => {
+        this.error.set(e.error);
         return;
       });
   }
